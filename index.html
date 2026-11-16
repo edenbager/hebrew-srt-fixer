@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תיקון כתוביות בעברית</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--muted:#6b6b66;--accent:#1f6f50;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#eee;--muted:#9a9a94;--accent:#5cc49a;--line:#333}}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:640px;margin:auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+p{color:var(--muted);margin:0 0 16px}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:32px;text-align:center;cursor:pointer}
+#drop.on{border-color:var(--accent)}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:1rem;cursor:pointer;margin-top:12px}
+#out{margin-top:16px}
+footer{margin-top:32px;font-size:.9rem;color:var(--muted)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>תיקון כתוביות SRT בעברית</h1>
+<p>הנקודה או סימן השאלה קופצים לצד הלא נכון? גררו לכאן קובץ SRT. הקובץ מתוקן אצלכם בדפדפן ולא נשלח לשום מקום.</p>
+<label id="drop">גררו קובץ .srt או לחצו לבחירה<input id="file" type="file" accept=".srt" hidden></label>
+<div id="out"></div>
+<footer>צריכים כתוביות בעברית מאפס? <a href="https://www.fiverr.com/edenbaa/create-accurate-hebrew-subtitles-srt-for-your-video" target="_blank" rel="noopener">כתוביות מדויקות בעברית ב-Fiverr</a></footer>
+</main>
+<script src="fix.js"></script>
+<script>
+const drop = document.getElementById('drop'), input = document.getElementById('file'), out = document.getElementById('out');
+function handle(file) {
+  if (!file) return;
+  file.text().then(txt => {
+    const r = fixSrt(txt);
+    const blob = new Blob(['﻿' + r.text], {type: 'text/plain;charset=utf-8'});
+    const name = file.name.replace(/\.srt$/i, '') + '.fixed.srt';
+    out.textContent = '';
+    const msg = document.createElement('p');
+    msg.textContent = 'תוקנו ' + r.changed + ' שורות.';
+    const btn = document.createElement('button');
+    btn.textContent = 'הורדת ' + name;
+    btn.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
+    out.append(msg, btn);
+  });
+}
+input.onchange = () => handle(input.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); };
+drop.ondragleave = () => drop.classList.remove('on');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); handle(e.dataTransfer.files[0]); };
+</script>
+</body>
+</html>
