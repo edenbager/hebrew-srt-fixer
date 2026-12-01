@@ -3,52 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>תיקון כתוביות בעברית</title>
+<title>תיקון כתוביות בעברית SRT / VTT | Hebrew RTL SRT VTT subtitle fixer</title>
+<meta name="description" content="תיקון כתוביות בעברית: הנקודה וסימן השאלה חוזרים למקום הנכון בקובצי SRT ו-VTT. כמה קבצים יחד, בחינם, בדפדפן. Free Hebrew RTL SRT VTT subtitle fixer: fixes punctuation that jumps to the wrong side. Batch, offline, files never leave your browser.">
+<meta name="keywords" content="תיקון כתוביות בעברית, כתוביות הפוכות, נקודה בצד הלא נכון, SRT עברית, Hebrew subtitles, Hebrew RTL SRT VTT subtitle fixer, RTL subtitles">
+<link rel="canonical" href="https://edenbager.github.io/hebrew-srt-fixer/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://edenbager.github.io/hebrew-srt-fixer/">
+<meta property="og:title" content="תיקון כתוביות בעברית | Hebrew RTL SRT VTT subtitle fixer">
+<meta property="og:description" content="הנקודה קופצת לצד הלא נכון? תיקון קובצי SRT ו-VTT בדפדפן, בחינם. Free Hebrew RTL subtitle fixer: batch .srt and .vtt, files never leave your browser.">
+<meta property="og:locale" content="he_IL">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
 <style>
-:root{--bg:#fafaf7;--fg:#1d1d1b;--muted:#6b6b66;--accent:#1f6f50;--line:#ddd}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#eee;--muted:#9a9a94;--accent:#5cc49a;--line:#333}}
+:root{--bg:#fafaf7;--fg:#1d1d1b;--muted:#6b6b66;--accent:#1f6f50;--line:#ddd;--pane:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#eee;--muted:#9a9a94;--accent:#5cc49a;--line:#333;--pane:#1f1f1d}}
 body{background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;margin:0;padding:24px 16px}
-main{max-width:640px;margin:auto}
+main{max-width:860px;margin:auto}
 h1{font-size:1.5rem;margin:0 0 4px}
 p{color:var(--muted);margin:0 0 16px}
-#drop{border:2px dashed var(--line);border-radius:10px;padding:32px;text-align:center;cursor:pointer}
+.en{direction:ltr;text-align:left}
+#drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:32px;text-align:center;cursor:pointer}
 #drop.on{border-color:var(--accent)}
-button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:1rem;cursor:pointer;margin-top:12px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:.95rem;cursor:pointer}
 #out{margin-top:16px}
+#files{list-style:none;padding:0;margin:0 0 12px}
+#files li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+#files .name{overflow-wrap:anywhere}
+#files .err{color:#b3261e}
+#preview{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#preview h2{font-size:1rem;margin:0 0 4px}
+#preview pre{direction:ltr;text-align:left;background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0;max-height:360px;overflow:auto;white-space:pre-wrap;font-size:.9rem}
+@media (max-width:640px){#preview{grid-template-columns:1fr}}
 footer{margin-top:32px;font-size:.9rem;color:var(--muted)}
+footer p{margin:4px 0}
 a{color:var(--accent)}
 </style>
 </head>
 <body>
 <main>
-<h1>תיקון כתוביות SRT בעברית</h1>
-<p>הנקודה או סימן השאלה קופצים לצד הלא נכון? גררו לכאן קובץ SRT. הקובץ מתוקן אצלכם בדפדפן ולא נשלח לשום מקום.</p>
-<label id="drop">גררו קובץ .srt או לחצו לבחירה<input id="file" type="file" accept=".srt" hidden></label>
-<div id="out"></div>
-<footer>צריכים כתוביות בעברית מאפס? <a href="https://www.fiverr.com/edenbaa/create-accurate-hebrew-subtitles-srt-for-your-video" target="_blank" rel="noopener">כתוביות מדויקות בעברית ב-Fiverr</a></footer>
+<h1>תיקון כתוביות בעברית: SRT ו-VTT</h1>
+<p>הנקודה או סימן השאלה קופצים לצד הלא נכון? גררו לכאן קובץ אחד או כמה קבצים. הקבצים מתוקנים אצלכם בדפדפן ולא נשלחים לשום מקום.</p>
+<p class="en" lang="en">Hebrew RTL SRT VTT subtitle fixer. Drop one or more .srt or .vtt files. Files never leave your browser.</p>
+<label id="drop">גררו קובצי .srt או .vtt או לחצו לבחירה<input id="file" type="file" accept=".srt,.vtt" multiple hidden></label>
+<div id="out" aria-live="polite"></div>
+<section id="preview" hidden>
+  <div><h2>לפני (Before)</h2><pre id="before"></pre></div>
+  <div><h2>אחרי (After)</h2><pre id="after"></pre></div>
+</section>
+<footer>
+  <p>צריכים כתוביות בעברית מאפס? <a href="https://www.fiverr.com/edenbaa/create-accurate-hebrew-subtitles-srt-for-your-video" target="_blank" rel="noopener">כתוביות מדויקות בעברית ב-Fiverr</a></p>
+  <p id="support" hidden><a id="support-link" target="_blank" rel="noopener">הכלי עזר לכם? אפשר לתמוך בו</a></p>
+</footer>
 </main>
 <script src="fix.js"></script>
 <script>
-const drop = document.getElementById('drop'), input = document.getElementById('file'), out = document.getElementById('out');
-function handle(file) {
-  if (!file) return;
-  file.text().then(txt => {
-    const r = fixSrt(txt);
-    const blob = new Blob(['﻿' + r.text], {type: 'text/plain;charset=utf-8'});
-    const name = file.name.replace(/\.srt$/i, '') + '.fixed.srt';
-    out.textContent = '';
-    const msg = document.createElement('p');
-    msg.textContent = 'תוקנו ' + r.changed + ' שורות.';
-    const btn = document.createElement('button');
-    btn.textContent = 'הורדת ' + name;
-    btn.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
-    out.append(msg, btn);
-  });
+// Set this to a Ko-fi or Lemon Squeezy link to show the support line in the footer. Empty hides it.
+const SUPPORT_URL = "";
+
+const PREVIEW_LINES = 40;  // the preview shows the start of the first file only
+const drop = document.getElementById('drop'), input = document.getElementById('file');
+const out = document.getElementById('out'), preview = document.getElementById('preview');
+
+if (/^https:\/\//.test(SUPPORT_URL)) {
+  document.getElementById('support-link').href = SUPPORT_URL;
+  document.getElementById('support').hidden = false;
 }
-input.onchange = () => handle(input.files[0]);
+
+function el(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;  // file names and subtitles go in as text, never as HTML
+  return node;
+}
+
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob(['﻿' + text], {type: 'text/plain;charset=utf-8'}));
+  const a = el('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function firstLines(text) {
+  return text.split(/\r?\n/).slice(0, PREVIEW_LINES).join('\n');
+}
+
+function show(results, skipped) {
+  out.textContent = '';
+  preview.hidden = true;
+  const list = el('ul');
+  list.id = 'files';
+  for (const name of skipped) {
+    const li = el('li');
+    li.append(el('span', name), el('span', 'לא קובץ .srt או .vtt, דילגנו'));
+    li.lastChild.className = 'err';
+    list.append(li);
+  }
+  for (const r of results) {
+    const li = el('li');
+    const label = el('span', r.outName + ': תוקנו ' + r.changed + ' שורות');
+    label.className = 'name';
+    const btn = el('button', 'הורדה');
+    btn.onclick = () => download(r.outName, r.text);
+    li.append(label, btn);
+    list.append(li);
+  }
+  out.append(list);
+  if (results.length > 1) {
+    const all = el('button', 'הורדת כל הקבצים המתוקנים (' + results.length + ')');
+    // One download at a time: some browsers block many downloads fired at once.
+    all.onclick = () => results.forEach((r, i) => setTimeout(() => download(r.outName, r.text), i * 400));
+    out.append(all);
+  }
+  if (results.length) {
+    document.getElementById('before').textContent = firstLines(results[0].original);
+    document.getElementById('after').textContent = firstLines(results[0].text);
+    preview.hidden = false;
+  }
+}
+
+function handle(fileList) {
+  const files = Array.from(fileList || []);
+  const good = files.filter(f => /\.(srt|vtt)$/i.test(f.name));
+  const skipped = files.filter(f => !good.includes(f)).map(f => f.name);
+  Promise.all(good.map(f => f.text().then(text => ({name: f.name, text}))))
+    .then(read => {
+      const results = fixBatch(read).map((r, i) => Object.assign(r, {original: read[i].text}));
+      show(results, skipped);
+    })
+    .catch(() => { out.textContent = 'לא הצלחנו לקרוא את הקובץ.'; });
+}
+
+input.onchange = () => { handle(input.files); input.value = ''; };
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); };
 drop.ondragleave = () => drop.classList.remove('on');
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); handle(e.dataTransfer.files[0]); };
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); handle(e.dataTransfer.files); };
 </script>
 </body>
 </html>
